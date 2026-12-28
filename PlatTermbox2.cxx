@@ -132,9 +132,6 @@ void SurfaceImpl::Init(SurfaceID sid, WindowID wid) { Init(wid); }
  * Cannot return a nullptr because Scintilla assumes the allocation succeeded.
  */
 std::unique_ptr<Surface> SurfaceImpl::AllocatePixMap(int width, int height) {
-#ifdef DEBUG
-  fprintf(stderr, "allocatePixmap %d, %d\n", width, height);
-#endif
   return std::make_unique<SurfaceImpl>(width, height);
 }
 
@@ -172,11 +169,6 @@ void SurfaceImpl::PolyLine(const Point *pts, size_t npts, Stroke stroke) {}
  */
 void SurfaceImpl::Polygon(const Point *pts, size_t npts,
                           FillStroke fillStroke) {
-#ifdef DEBUG
-  fprintf(stderr, "Polygon\n");
-  fprintf(stderr, "pts[0].x = %d, pts[0].y = %d\n", static_cast<int>(pts[0].x),
-          static_cast<int>(pts[0].y));
-#endif
   int top = reinterpret_cast<Termbox2Win *>(win)->top;
   int left = reinterpret_cast<Termbox2Win *>(win)->left;
   ColourRGBA &back = fillStroke.fill.colour;
@@ -210,12 +202,6 @@ void SurfaceImpl::RectangleFrame(PRectangle rc, Stroke stroke) {}
  * draw it appropriately instead of clearing the given portion of the screen.
  */
 void SurfaceImpl::FillRectangle(PRectangle rc, Fill fill) {
-#ifdef DEBUG
-  fprintf(stderr,
-          "FillRectangle win = %x\t pattern = %d, (%lf, %lf, %lf, %lf) %x\n",
-          win, pattern, rc.left, rc.top, rc.right, rc.bottom,
-          fill.colour.OpaqueRGB());
-#endif
   if (pattern == true) {
     pattern_colour = fill.colour;
     return;
@@ -226,9 +212,6 @@ void SurfaceImpl::FillRectangle(PRectangle rc, Fill fill) {
   // wattr_set(win, 0, term_color_pair(COLOR_WHITE, fill.colour), nullptr);
   char ch = ' ';
   if (fabs(rc.left - static_cast<int>(rc.left)) > 0.1) {
-#ifdef DEBUG
-    fprintf(stderr, "fractional\n");
-#endif
     // If rc.left is a fractional value (e.g. 4.5) then whitespace dots are
     // being drawn. Draw them appropriately.
     // TODO: set color to vs.whitespaceColours.fore and back.
@@ -267,15 +250,8 @@ void SurfaceImpl::FillRectangleAligned(PRectangle rc, Fill fill) {
  * the screen portion with black.
  */
 void SurfaceImpl::FillRectangle(PRectangle rc, Surface &surfacePattern) {
-#ifdef DEBUG
-  fprintf(stderr, "FillRctangle with SurfacePattern (%f, %f) -> (%f, %f)\n",
-          rc.left, rc.top, rc.right, rc.bottom);
-#endif
   SurfaceImpl &surfi = dynamic_cast<SurfaceImpl &>(surfacePattern);
   if (surfi.pattern == true) {
-#ifdef DEBUG
-    fprintf(stderr, "FillRectangle pattern %x\n", surfi.pattern_colour);
-#endif
     FillRectangle(rc, surfi.pattern_colour);
   } else {
     FillRectangle(rc, ColourRGBA(0, 0, 0));
@@ -310,12 +286,6 @@ void SurfaceImpl::AlphaRectangle(PRectangle rc, XYPOSITION cornerSize,
      INDIC_STRAIGHTBOX / INDIC_ROUNDBOX sits just under the glyph row. */
   const int y = static_cast<int>(rc.top) - 1;
   const int x0 = std::max(static_cast<int>(rc.left), static_cast<int>(clip.left));
-
-#ifdef DEBUG
-  fprintf(stderr,
-          "AlphaRectangle rc=(%.1f,%.1f,%.1f,%.1f) y=%d x0..r=%d..%d bg=%06x\n",
-          rc.left, rc.top, rc.right, rc.bottom, y, x0, right, bg);
-#endif
 
   if (y < 0 || y >= w->Height())
     return;
@@ -357,9 +327,6 @@ void SurfaceImpl::Stadium(PRectangle rc, FillStroke fillStroke, Ends ends) {}
  * latter is not supported, assume the former.
  */
 void SurfaceImpl::Copy(PRectangle rc, Point from, Surface &surfaceSource) {
-#ifdef DEBUG
-  fprintf(stderr, "Copy\n");
-#endif
 }
 
 /** Bidirectional input is not implemented. */
@@ -405,10 +372,6 @@ void SurfaceImpl::DrawTextNoClip(PRectangle rc, const Font *font_,
     if (chars > clip_chars)
       break;
   }
-#ifdef DEBUG
-  fprintf(stderr, "%ld(%d, %d, %d, %06x, %06x)[%s]\n", bytes, x, y,
-          (int)rc.bottom, fore.OpaqueRGB(), back.OpaqueRGB(), text.data());
-#endif
   /*
       for (int i = 0; i < bytes; i++) {
         tb_set_cell(x, y, text.at(i), fore.OpaqueRGB() | attrs,
@@ -565,10 +528,6 @@ void SurfaceImpl::DrawLineMarker(const PRectangle &rcWhole,
   // TODO: handle fold marker highlighting.
   const LineMarker *marker = reinterpret_cast<const LineMarker *>(data);
   // wattr_set(win, 0, term_color_pair(marker->fore, marker->back), nullptr);
-#ifdef DEBUG
-  fprintf(stderr, "drawlinemarker %d (%d, %d) -> (%f, %f)\n", marker->markType,
-          left, top, rcWhole.left, rcWhole.top);
-#endif
   switch (marker->markType) {
   case MarkerSymbol::Circle:
     tb_set_cell(left + rcWhole.left, top + rcWhole.top, 0x25CF,
@@ -670,22 +629,13 @@ void SurfaceImpl::DrawLineMarker(const PRectangle &rcWhole,
                     std::string(&ch, 1), marker->fore, marker->back);
     return;
   }
-#ifdef DEBUG
-  fprintf(stderr, "DrawLineMarker %d\n", static_cast<int>(marker->markType));
-#endif
 }
 /** Draws the text representation of a wrap marker. */
 void SurfaceImpl::DrawWrapMarker(PRectangle rcPlace, bool isEndMarker,
                                  ColourRGBA wrapColour) {
-#ifdef DEBUG
-  fprintf(stderr, "DrawWrapMaker\n");
-#endif
 }
 /** Draws the text representation of a tab arrow. */
 void SurfaceImpl::DrawTabArrow(PRectangle rcTab, const ViewStyle &vsDraw) {
-#ifdef DEBUG
-  fprintf(stderr, "DrawTabArrow\n");
-#endif
 }
 
 /** Creates a new curses surface. */
@@ -757,9 +707,6 @@ void Window::SetPositionRelative(PRectangle rc, const Window *relativeTo) {
     y = begy; // align top
   // Update the location.
   reinterpret_cast<Termbox2Win *>(wid)->Move(x, y);
-#ifdef DEBUG
-  fprintf(stderr, "SetPositionRelative %d, %d\n", x, y);
-#endif
 }
 /** Identical to `Window::GetPosition()`. */
 PRectangle Window::GetClientPosition() const { return GetPosition(); }

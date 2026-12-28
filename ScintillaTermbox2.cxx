@@ -479,9 +479,6 @@ public:
       pos = WndProc(Message::PositionBefore, pos, 0); // draw inside selection
     int y = WndProc(Message::PointYFromPosition, 0, pos);
     int x = WndProc(Message::PointXFromPosition, 0, pos);
-#ifdef DEBUG
-    fprintf(stderr, "update cursor pos = %d, %d, %d\n", pos, GetWINDOW()->left + x, GetWINDOW()->top + y);
-#endif
     tb_set_cursor(GetWINDOW()->left + x, GetWINDOW()->top + y);
     tb_present();
   }
