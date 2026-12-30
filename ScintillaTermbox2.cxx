@@ -320,9 +320,9 @@ public:
     int maxy = reinterpret_cast<Termbox2Win *>(wMain.GetID())->Height();
     int maxx = reinterpret_cast<Termbox2Win *>(wMain.GetID())->Width();
     int height = roundf(static_cast<float>(nPage) / nMax * maxy);
-    scrollBarHeight = std::clamp(height, 1, maxy);
+    scrollBarHeight = std::clamp(height, 1, std::max(1, maxy));
     int width = roundf(static_cast<float>(maxx) / scrollWidth * maxx);
-    scrollBarWidth = std::clamp(width, 1, maxx);
+    scrollBarWidth = std::clamp(width, 1, std::max(1, maxx));
     return true;
   }
   /**
